@@ -1,0 +1,63 @@
+// === Satellite Base Station Transmission Line Analysis (console version) ===
+clc; clear; clf();
+
+// === Given parameters ===
+ZL = 100 + %i*150;   // Load impedance (ohms)
+Z0 = 75;              // Characteristic impedance (ohms)
+lambda = 1;           // Normalize wavelength (only ratio matters)
+d = 0.4 * lambda;     // Distance from load (in terms of wavelength)
+beta = 2 * %pi / lambda;  // Phase constant (rad/m)
+
+// === Step 1: Reflection coefficient at load ===
+Gamma_L = (ZL - Z0) / (ZL + Z0);
+
+// === Step 2: Reflection coefficient magnitude and angle ===
+mag_Gamma = abs(Gamma_L);
+phase_Gamma = atan(imag(Gamma_L) / real(Gamma_L)) * 180 / %pi;
+
+// === Step 3: Standing Wave Ratio (SWR) ===
+SWR = (1 + mag_Gamma) / (1 - mag_Gamma);
+
+// === Step 4: Input impedance at 0.4λ from load ===
+Zin = Z0 * (ZL + %i*Z0 * tan(beta * d)) / (Z0 + %i*ZL * tan(beta * d));
+
+// === Step 5: Reflection coefficient at 0.4λ from load ===
+Gamma_in = Gamma_L * exp(-2 * %i * beta * d);
+mag_Gamma_in = abs(Gamma_in);
+phase_Gamma_in = atan(imag(Gamma_in) / real(Gamma_in)) * 180 / %pi;
+
+// === Step 6: Display results ===
+disp("===== Transmission Line Parameters =====");
+mprintf("Reflection Coefficient at Load (Γ_L): %.3f ∠ %.2f°\n", mag_Gamma, phase_Gamma);
+mprintf("SWR (Standing Wave Ratio): %.3f\n", SWR);
+mprintf("Input Impedance (Zin) at 0.4λ: %.3f + j%.3f Ω\n", real(Zin), imag(Zin));
+mprintf("Reflection Coefficient at 0.4λ (Γ_in): %.3f ∠ %.2f°\n", mag_Gamma_in, phase_Gamma_in);
+
+// === Step 7: Plot results ===
+clf();
+f = gcf();
+f.figure_position = [200,150];
+f.figure_size = [1000,400];
+
+subplot(1,3,1);
+plot2d([0 1],[mag_Gamma mag_Gamma], style=2);
+xlabel("Normalized Distance (λ)");
+ylabel("|Γ|");
+title("Reflection Coefficient Magnitude");
+xgrid();
+
+subplot(1,3,2);
+plot2d([0 1],[SWR SWR], style=5);
+xlabel("Normalized Distance (λ)");
+ylabel("SWR");
+title("Standing Wave Ratio");
+xgrid();
+
+subplot(1,3,3);
+plot(real(Zin), imag(Zin), 'bo');
+xlabel("Re(Zin) (Ω)");
+ylabel("Im(Zin) (Ω)");
+title("Input Impedance at 0.4λ");
+xgrid();
+
+show_window();   // Forces Scilab to display the figure
